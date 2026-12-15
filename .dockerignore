@@ -1,0 +1,11 @@
+node_modules
+.git
+.github
+.env
+*.log
+coverage
+tests
+docs
+screenshots
+README.md
+compose.yaml
