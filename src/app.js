@@ -45,7 +45,13 @@ app.get('/api/info', (req, res) => {
         developer: 'Kavin S'
     });
 });
-
+app.get('/api/status', (req, res) => {
+    res.json({
+        service: 'cicd-pipeline-api',
+        status: 'operational',
+        timestamp: new Date().toISOString()
+    });
+});
 app.use((req, res) => {
     res.status(404).json({
         success: false,
