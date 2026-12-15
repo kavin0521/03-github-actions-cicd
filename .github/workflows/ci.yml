@@ -57,12 +57,37 @@ jobs:
             -p 127.0.0.1:5000:5000 \
             cicd-pipeline-api:ci
 
-      - name: Verify container health
+      - name: Wait for application readiness
         run: |
-          curl --fail --retry 10 \
-            --retry-connrefused \
-            --retry-delay 2 \
-            http://localhost:5000/health
+          for i in {1..30}; do
+            if curl --fail --silent --show-error \
+              --max-time 3 \
+              http://127.0.0.1:5000/health; then
+              echo ""
+              echo "Application is healthy!"
+              exit 0
+            fi
+
+            if [ "$(docker inspect -f '{{.State.Running}}' cicd-test)" != "true" ]; then
+              echo "Container stopped unexpectedly."
+              exit 1
+            fi
+
+            echo "Waiting for application... Attempt $i/30"
+            sleep 2
+          done
+
+          echo "Application failed to become healthy."
+          exit 1
+
+      - name: Verify API version
+        run: |
+          curl --fail --show-error \
+            http://127.0.0.1:5000/api/version
+
+      - name: Display container status
+        if: always()
+        run: docker ps -a
 
       - name: Display container logs
         if: always()
